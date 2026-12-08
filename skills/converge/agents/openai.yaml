@@ -1,5 +1,5 @@
 interface:
   display_name: "Converge"
-  short_description: "Pull a sprawling session back together: topic tree, where each branch stands, one next step"
+  short_description: "Pull a sprawling session back together: a page of topics in chat order and the changes they settle into, plus one next step"
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

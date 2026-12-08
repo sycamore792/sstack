@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Converge</title>
+<style>
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--text:#1f1e1c;--text2:#6b6a66;--border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.18);
+  --ok-bg:#eaf3de;--ok:#3b6d11;--wip-bg:#faeeda;--wip:#854f0b;--risk-bg:#fcebeb;--risk:#a32d2d;--neu-bg:#f1efe8;--neu:#5f5e5a;
+  --accent:#185fa5;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#161615;--surface:#1f1f1e;--text:#ecebe8;--text2:#a3a29d;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.18);
+    --ok-bg:#27500a;--ok:#c0dd97;--wip-bg:#633806;--wip:#fac775;--risk-bg:#791f1f;--risk:#f7c1c1;--neu-bg:#2c2c2a;--neu:#b4b2a9;
+    --accent:#85b7eb;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif}
+main{max-width:960px;margin:0 auto;padding:40px 24px 72px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+.sub{color:var(--text2);font-size:13px;margin:0 0 28px}
+h2{font-size:18px;font-weight:500;margin:36px 0 4px}
+.h2sub{color:var(--text2);font-size:13px;margin:0 0 14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+html[lang|=zh] q{quotes:"「" "」"}
+.pill{font-size:12px;padding:2px 10px;border-radius:8px;white-space:nowrap}
+.ok{background:var(--ok-bg);color:var(--ok)}.wip{background:var(--wip-bg);color:var(--wip)}
+.risk{background:var(--risk-bg);color:var(--risk)}.neu{background:var(--neu-bg);color:var(--neu)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--text2);align-items:center;margin-bottom:12px}
+.line{display:inline-block;width:28px;vertical-align:middle;margin-right:4px}
+.macro{display:flex;gap:4px;margin:6px 0 4px}
+.seg{min-width:0;border-radius:8px;padding:8px 10px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:2px;border:1px solid transparent}
+.seg:hover{border-color:var(--border2)}
+.seg .no,.seg .ct{font-size:11px;opacity:.85}
+.seg .nm{font-size:13px;font-weight:500;line-height:1.3}
+.seg.main{box-shadow:inset 0 -3px 0 var(--accent)}
+.macro-axis{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--text2);margin-bottom:22px}
+.timeline{position:relative;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;border-left:1.5px solid var(--border2)}
+.phase{position:relative;margin-bottom:18px}
+.phase:before{content:"";position:absolute;left:-23px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--text2)}
+.phase.main:before{border-color:var(--accent);background:var(--accent)}
+.pivot{font-size:13px;color:var(--text2);margin:0 0 6px;padding-left:2px}
+.pivot q{color:var(--text)}
+.card{background:var(--surface);border:.5px solid var(--border);border-radius:12px;padding:12px 18px}
+.phase.main .card{border:1.5px solid var(--accent)}
+.ph-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:6px}
+.ph-no,.ph-time{font-size:12px;color:var(--text2)}
+.ph-head h3{font-size:16px;font-weight:500;margin:0}
+.ph-head .pill{margin-left:auto}
+.role{font-size:11px;padding:1px 8px;border-radius:6px;border:1px solid var(--border2);color:var(--text2)}
+.role.main{border-color:var(--accent);color:var(--accent)}
+.topic{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:.5px solid var(--border);align-items:start}
+.tid{font-size:12px;color:var(--text2);padding-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tname{font-size:14px}
+.tq{font-size:12px;color:var(--text2);margin-top:1px}
+.tq q{color:var(--text)}
+.to{font-size:12px;color:var(--accent);margin-top:2px}
+.topic .pill{justify-self:end}
+.blocks-wrap{width:min(1320px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%);overflow-x:auto;background:var(--surface);border:.5px solid var(--border);border-radius:16px;padding:12px 0}
+#blocks{display:block;margin:0 auto}
+#blocks text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif}
+#blocks .b rect{fill:var(--surface);stroke:var(--border2);stroke-width:1}
+#blocks .b.alone rect{stroke-dasharray:5 4}
+#blocks .bt{font-size:15px;font-weight:500;fill:var(--text)}
+#blocks .bs{font-size:12px;fill:var(--text2)}
+#blocks .bf{font-size:12px;fill:var(--accent)}
+#blocks path{fill:none;stroke-linecap:round}
+#blocks .said{stroke:var(--ok);stroke-width:2.6}
+#blocks .doc{stroke:var(--text2);stroke-width:1.6;stroke-opacity:.7}
+#blocks .guess{stroke:var(--risk);stroke-width:2.2;stroke-dasharray:6 5}
+#blocks .lbl rect{fill:var(--surface)}
+#blocks .lbl{cursor:help}
+#blocks .lr{font-size:12px;fill:var(--text)}
+#blocks .lt{font-size:11px}
+#blocks .lt.said{fill:var(--ok);stroke:none}#blocks .lt.doc{fill:var(--neu);stroke:none}#blocks .lt.guess{fill:var(--risk);stroke:none}
+.note{font-size:13px;color:var(--text2);margin-top:10px}
+@media (max-width:640px){
+  .macro{flex-wrap:wrap}.seg{flex:1 1 30% !important}
+  .topic{grid-template-columns:30px minmax(0,1fr)}.topic .pill{grid-column:2;justify-self:start}
+  .ph-head .pill{margin-left:0}
+}
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script id="converge-data" type="application/json">__CONVERGE_DATA__</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('converge-data').textContent);
+  var UI = {
+    zh: {
+      part1: '一、话题收敛视图（按聊天顺序）',
+      part1Sub: '上面一条是全程的宏观分段，宽度按消息条数；下面按时间展开，每段收敛到几个小 topic，标出你当时的原话和结果。',
+      ok: '已完成或已写进文件', wip: '已写但未提交 / 遗留未修', risk: '只在对话里，待决', neu: '讨论或回答，无产出',
+      main: '主线', branch: '岔路', ended: '已结束', otherRoles: '岔路或已结束',
+      msgs: ' 条', convergesTo: '→ 收敛到',
+      part2: '二、收敛视图：这些 topic 落到了哪些改动上',
+      part2Sub: '第一部分里带「→ 收敛到」的 topic，汇总成下面的改动块。方块底部的蓝字是它来自哪些 topic；箭头表示上面做完、下面才能开始，线上写原因，线型表示这条依赖是谁定的。',
+      said: '你说的', doc: '我写进文件，你没逐条看过', guess: '我推断的，最可能和你想的不一样',
+      saidShort: '你说的', docShort: '我写的文件', guessShort: '我推断的',
+      from: '来自 ', hover: '鼠标停在线上的字上，可以看依据', alone: '和其他改动都不相干', sep: '、'
+    },
+    en: {
+      part1: '1. Topics in chat order',
+      part1Sub: 'The bar is the whole session in phases, each as wide as its share of messages. Below, each phase settles into small topics, with your own words and where each ended up.',
+      ok: 'Done or in a file', wip: 'Written but uncommitted / known issues open', risk: 'Only in the chat, open', neu: 'Discussed or answered, no output',
+      main: 'Main line', branch: 'Side branch', ended: 'Finished', otherRoles: 'Side branch or finished',
+      msgs: ' msgs', convergesTo: '→ settles into',
+      part2: '2. What the topics settle into',
+      part2Sub: 'The topics marked "settles into" above, gathered into blocks of change. Blue text under a block names the topics it came from. An arrow means the upper block must be done first; the label says why, and the line style says who decided it.',
+      said: 'You said it', doc: 'I wrote it in a file you have not reviewed line by line', guess: 'My inference, most likely to differ from yours',
+      saidShort: 'you said', docShort: 'my file', guessShort: 'my inference',
+      from: 'from ', hover: 'Hover a label to see the evidence', alone: 'Independent of the other changes', sep: ', '
+    }
+  };
+  var lang = D.lang === 'en' ? 'en' : 'zh';
+  var T = Object.assign({}, UI[lang], D.ui || {});
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = D.title || 'Converge';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function md(s) {
+    return esc(s).replace(/「([^」]*)」/g, '<q>$1</q>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  function plain(s) { return String(s == null ? '' : s).replace(/`/g, ''); }
+  function pill(st, text) { return '<span class="pill ' + esc(st) + '">' + md(text) + '</span>'; }
+
+  var blocks = D.blocks || [], links = D.links || [], phases = D.phases || [];
+  var into = {};
+  blocks.forEach(function (b) {
+    (b.from || []).forEach(function (tid) { (into[tid] = into[tid] || []).push(b.title); });
+  });
+
+  var h = [];
+  h.push('<h1>' + md(D.title) + '</h1>');
+  if (D.subtitle) h.push('<p class="sub">' + md(D.subtitle) + '</p>');
+
+  h.push('<h2 id="part1">' + md(T.part1) + '</h2><p class="h2sub">' + md(T.part1Sub) + '</p>');
+  h.push('<div class="legend">' + ['ok', 'wip', 'risk', 'neu'].map(function (k) { return pill(k, T[k]); }).join('') +
+    '<span class="role main">' + md(T.main) + '</span><span class="role">' + md(T.otherRoles) + '</span></div>');
+  h.push('<div class="macro">' + phases.map(function (p) {
+    return '<a class="seg ' + esc(p.outcome.status) + (p.role === 'main' ? ' main' : '') + '" href="#' + esc(p.id) + '" style="flex:' + Math.max(1, p.messages || 1) + '">' +
+      '<span class="no">' + esc(p.id) + (p.date ? ' · ' + esc(p.date) : '') + '</span><span class="nm">' + md(p.short || p.title) + '</span>' +
+      '<span class="ct">' + esc(p.messages) + esc(T.msgs) + '</span></a>';
+  }).join('') + '</div>');
+  if (D.axis && D.axis.length) h.push('<div class="macro-axis">' + D.axis.map(function (a) { return '<span>' + md(a) + '</span>'; }).join('') + '</div>');
+
+  h.push('<div class="timeline">');
+  phases.forEach(function (p) {
+    h.push('<section class="phase' + (p.role === 'main' ? ' main' : '') + '" id="' + esc(p.id) + '">');
+    if (p.pivot) h.push('<p class="pivot">' + md(p.pivot) + '</p>');
+    h.push('<div class="card"><div class="ph-head"><span class="ph-no">' + esc(p.id) + '</span><h3>' + md(p.title) + '</h3>' +
+      '<span class="ph-time">' + md(p.when) + ' · ' + esc(p.messages) + esc(T.msgs) + '</span>' +
+      '<span class="role' + (p.role === 'main' ? ' main' : '') + '">' + md(T[p.role] || p.role) + '</span>' + pill(p.outcome.status, p.outcome.text) + '</div>');
+    (p.topics || []).forEach(function (t) {
+      var to = '';
+      var targets = into[t.id] || [];
+      if (t.to_note || targets.length) {
+        to = '<div class="to">' + (t.to_note ? md(t.to_note) + (targets.length ? (lang === 'zh' ? '；' : '; ') : '') : '') +
+          (targets.length ? md(T.convergesTo) + ' ' + targets.map(function (x) { return '<q>' + md(plain(x)) + '</q>'; }).join(lang === 'zh' ? '' : ' ') : '') + '</div>';
+      }
+      h.push('<div class="topic"><span class="tid">' + esc(t.id) + '</span><div><div class="tname">' + md(t.name) + '</div>' +
+        (t.said ? '<div class="tq">' + md(t.said) + '</div>' : '') + to + '</div>' + pill(t.result.status, t.result.text) + '</div>');
+    });
+    h.push('</div></section>');
+  });
+  h.push('</div>');
+
+  if (blocks.length) {
+    h.push('<h2 id="part2">' + md(T.part2) + '</h2><p class="h2sub">' + md(T.part2Sub) + '</p>');
+    h.push('<div class="legend">' +
+      '<span><span class="line" style="border-top:3px solid var(--ok)"></span>' + md(T.said) + '</span>' +
+      '<span><span class="line" style="border-top:2px solid var(--text2);opacity:.7"></span>' + md(T.doc) + '</span>' +
+      '<span><span class="line" style="border-top:2px dashed var(--risk)"></span>' + md(T.guess) + '</span>' +
+      '<span>' + md(T.hover) + '</span></div>');
+    h.push('<div class="blocks-wrap"><svg id="blocks" role="img" aria-label="' + esc(plain(T.part2)) + '"></svg></div>');
+  }
+  if (D.footnote) h.push('<p class="note">' + md(D.footnote) + '</p>');
+  document.getElementById('page').innerHTML = h.join('');
+  if (!blocks.length) return;
+
+  var NW = 236, NH = 76, GAP = 64, DW = 24, ROWH = 136, M = 28;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('blocks');
+  var ctx = document.createElement('canvas').getContext('2d');
+  function textW(text, size) {
+    ctx.font = size + 'px -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    return ctx.measureText(text).width;
+  }
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text !== undefined) e.textContent = text;
+    (parent || svg).appendChild(e);
+    return e;
+  }
+
+  var byId = {}, items = [];
+  blocks.forEach(function (b, i) {
+    var n = { id: b.id, b: b, w: NW, order: i, preds: [], succs: [] };
+    byId[b.id] = n;
+  });
+  links.forEach(function (l) {
+    if (byId[l.from] && byId[l.to]) { byId[l.from].succs.push(byId[l.to]); byId[l.to].preds.push(byId[l.from]); }
+  });
+  var connected = [], alone = [];
+  blocks.forEach(function (b) {
+    var n = byId[b.id];
+    (n.preds.length || n.succs.length ? connected : alone).push(n);
+  });
+  function layerOf(n, seen) {
+    if (n.layer !== undefined) return n.layer;
+    seen = seen || {};
+    if (seen[n.id]) return 0;
+    seen[n.id] = true;
+    n.layer = n.preds.length ? 1 + Math.max.apply(null, n.preds.map(function (p) { return layerOf(p, seen); })) : 0;
+    return n.layer;
+  }
+  connected.forEach(function (n) { layerOf(n); });
+
+  var layers = [];
+  function put(n) { (layers[n.layer] = layers[n.layer] || []).push(n); items.push(n); }
+  connected.forEach(put);
+  function kindOf(l) { return ['said', 'doc', 'guess'].indexOf(l.provenance) >= 0 ? l.provenance : 'guess'; }
+  function tagOf(l) { return T[kindOf(l) + 'Short'] + (l.topic ? ' · ' + T.from + l.topic : ''); }
+  function labelW(l) { return Math.ceil(Math.max(textW(plain(l.reason), 12), textW(tagOf(l), 11))) + 16; }
+  var routes = links.filter(function (l) { return byId[l.from] && byId[l.to]; }).map(function (l) {
+    var a = byId[l.from], b = byId[l.to], chain = [a];
+    for (var L = a.layer + 1; L < b.layer; L++) {
+      var first = chain.length === 1;
+      var d = { id: l.from + '>' + l.to + '#' + L, dummy: true, w: first ? labelW(l) + 8 : DW, label: first, layer: L, order: a.order, preds: [chain[chain.length - 1]], succs: [] };
+      put(d);
+      chain.push(d);
+    }
+    chain.push(b);
+    return { l: l, chain: chain };
+  });
+  routes.forEach(function (r) {
+    for (var i = 1; i < r.chain.length; i++) {
+      var c = r.chain[i], p = r.chain[i - 1];
+      if (c.dummy) { c.preds = [p]; }
+      if (p.dummy) { p.succs = [c]; }
+    }
+  });
+  function predsOf(n) {
+    if (n.dummy) return n.preds;
+    return routes.filter(function (r) { return r.chain[r.chain.length - 1] === n; }).map(function (r) { return r.chain[r.chain.length - 2]; });
+  }
+  function succsOf(n) {
+    if (n.dummy) return n.succs;
+    return routes.filter(function (r) { return r.chain[0] === n; }).map(function (r) { return r.chain[1]; });
+  }
+  function avg(list) { return list.reduce(function (a, n) { return a + n.x; }, 0) / list.length; }
+  function spread(layer) {
+    layer.sort(function (a, b) { return a.want - b.want || a.order - b.order; });
+    for (var i = 0; i < layer.length; i++) {
+      var n = layer[i];
+      n.x = n.want;
+      if (i) {
+        var p = layer[i - 1], min = p.x + (p.w + n.w) / 2 + (p.dummy || n.dummy ? 40 : GAP);
+        if (n.x < min) n.x = min;
+      }
+    }
+  }
+  (layers[0] || []).forEach(function (n, i) { n.want = i * (NW + GAP); });
+  spread(layers[0] || []);
+  function forward() {
+    for (var L = 1; L < layers.length; L++) {
+      layers[L].forEach(function (n) { var p = predsOf(n); n.want = p.length ? avg(p) : 0; });
+      spread(layers[L]);
+    }
+  }
+  forward();
+  (layers[0] || []).forEach(function (n) { var s = succsOf(n); n.want = s.length ? avg(s) : n.x; });
+  spread(layers[0] || []);
+  forward();
+
+  var minX = Infinity, maxX = -Infinity;
+  items.forEach(function (n) { minX = Math.min(minX, n.x - n.w / 2); maxX = Math.max(maxX, n.x + n.w / 2); });
+  if (!items.length) { minX = 0; maxX = 0; }
+  var shift = M - minX;
+  items.forEach(function (n) { n.x += shift; n.top = M + n.layer * ROWH; });
+  maxX += shift;
+  var aloneX = maxX + (items.length ? GAP + NW / 2 : NW / 2 + M - GAP);
+  var aloneRow = layers.length > 1 ? 1 : 0;
+  alone.forEach(function (n, i) { n.x = aloneX; n.top = M + (aloneRow + i) * ROWH; });
+  var W = Math.ceil((alone.length ? aloneX + NW / 2 : maxX) + M);
+  var rows = Math.max(layers.length, alone.length ? aloneRow + alone.length : 0);
+  var H = M + rows * ROWH - (ROWH - NH) + 40;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+
+  var MARK = { said: 'var(--ok)', doc: 'var(--text2)', guess: 'var(--risk)' };
+  var defs = el('defs', {});
+  Object.keys(MARK).forEach(function (k) {
+    var m = el('marker', { id: 'bm-' + k, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M2 1L8 5L2 9', style: 'fill:none;stroke:' + MARK[k] + ';stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round' }, m);
+  });
+
+  function seg(x1, y1, x2, y2) {
+    var k = Math.max(24, (y2 - y1) / 2);
+    return ' C' + x1 + ' ' + (y1 + k) + ',' + x2 + ' ' + (y2 - k) + ',' + x2 + ' ' + y2;
+  }
+  var labels = [];
+  routes.forEach(function (r) {
+    var c = r.chain, kind = kindOf(r.l);
+    var x = c[0].x, y = c[0].top + NH, d = 'M' + x + ' ' + y;
+    var at = null;
+    for (var i = 1; i < c.length; i++) {
+      var n = c[i], ty = n.dummy ? n.top : n.top - 2;
+      if (n.label) at = { x: n.x, y: n.top + NH / 2, fixed: true };
+      if (!at) at = { x: (x + n.x) / 2, y: (y + ty) / 2 };
+      d += seg(x, y, n.x, ty);
+      x = n.x; y = ty;
+      if (n.dummy) { d += ' L' + x + ' ' + (n.top + NH); y = n.top + NH; }
+    }
+    el('path', { 'class': kind, d: d, 'marker-end': 'url(#bm-' + kind + ')' });
+    labels.push({ x: at.x, y: at.y, fixed: !!at.fixed, w: labelW(r.l), reason: plain(r.l.reason), tag: tagOf(r.l), kind: kind, why: plain(r.l.evidence || '') });
+  });
+
+  items.filter(function (n) { return !n.dummy; }).concat(alone).forEach(function (n) {
+    var b = n.b, isAlone = alone.indexOf(n) >= 0;
+    var g = el('g', { 'class': 'b' + (isAlone ? ' alone' : '') });
+    el('rect', { x: n.x - NW / 2, y: n.top, width: NW, height: NH, rx: 12 }, g);
+    el('text', { 'class': 'bt', x: n.x, y: n.top + 21, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g, plain(b.title));
+    el('text', { 'class': 'bs', x: n.x, y: n.top + 41, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g, plain(b.note || ''));
+    if (b.from && b.from.length) el('text', { 'class': 'bf', x: n.x, y: n.top + 59, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g, T.from + b.from.join(T.sep));
+    if (isAlone) {
+      var k = b.alone_provenance || 'guess';
+      el('text', { 'class': 'lt ' + k, x: n.x, y: n.top + NH + 16, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, null,
+        plain(b.alone_note || T.alone) + ' · ' + T[k + 'Short']);
+    }
+  });
+
+  var gapLabels = labels.filter(function (l) { return !l.fixed; });
+  gapLabels.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+  for (var i = 1; i < gapLabels.length; i++) {
+    var a = gapLabels[i - 1], b = gapLabels[i];
+    if (Math.abs(a.y - b.y) < 36) {
+      var need = (a.w + b.w) / 2 + 8 - (b.x - a.x);
+      if (need > 0) { a.x -= need / 2; b.x += need / 2; }
+    }
+  }
+  labels.forEach(function (l) {
+    var g = el('g', { 'class': 'lbl' });
+    if (l.why) el('title', {}, g, l.why);
+    el('rect', { x: l.x - l.w / 2, y: l.y - 18, width: l.w, height: 36, rx: 6 }, g);
+    el('text', { 'class': 'lr', x: l.x, y: l.y - 7, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g, l.reason);
+    el('text', { 'class': 'lt ' + l.kind, x: l.x, y: l.y + 9, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g, l.tag);
+  });
+
+  var wrap = svg.parentNode;
+  wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2;
+})();
+</script>
+</body>
+</html>

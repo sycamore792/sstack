@@ -31,7 +31,7 @@ codex plugin marketplace add sycamore792/sstack
 codex plugin add sstack@sstack
 ```
 
-Codex 读的是和 Claude Code 同一套清单。克隆了仓库的电脑上，`install.sh` 已经顾及 Codex，只在没克隆的电脑上用插件方式。在 Codex 里输入 `$`，选 `sstack:converge`；像 `converge` 这种只在你要求时运行的 skill，Codex 不会自己挑来用。
+Codex 读的是和 Claude Code 同一套清单。克隆了仓库的电脑上，`install.sh` 已经顾及 Codex，只在没克隆的电脑上用插件方式。在 Codex 里输入 `$`，选 `sstack:converge`。
 
 ## 更新
 
@@ -63,7 +63,7 @@ codex plugin marketplace upgrade
 
 | skill | 什么时候用 |
 | --- | --- |
-| [`/converge`](skills/converge/SKILL.md) | 一个会话聊散了，说不清主线、哪些定了、哪些还悬着。它画出话题树，标出每个分支停在哪里，把只在对话里的结论落到文件，只给一个下一步。只在你主动调用时运行。 |
+| [`/converge`](skills/converge/SKILL.md) | 一个会话聊散了，说不清主线、哪些定了、哪些还悬着。它生成一个两部分的页面：前半按聊天顺序分阶段，每个阶段收敛成几个小话题；后半是这些话题落成的几块改动，带依赖关系，并标出每条依赖是谁定的。然后把只在对话里的结论落到文件，只给一个下一步。可以自己调用，也可以在 agent 提议时同意。页面需要 Python 3，没有时以文字给出同样的内容。 |
 
 skill 用英文写，按你使用的语言回复。
 

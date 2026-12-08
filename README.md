@@ -31,7 +31,7 @@ codex plugin marketplace add sycamore792/sstack
 codex plugin add sstack@sstack
 ```
 
-Codex reads the same manifests as Claude Code. `install.sh` already covers Codex on a machine where you cloned the repository, so use the plugin only where you did not. In Codex, type `$` and pick `sstack:converge`; skills that run only when you ask, like `converge`, are left out of what Codex picks on its own.
+Codex reads the same manifests as Claude Code. `install.sh` already covers Codex on a machine where you cloned the repository, so use the plugin only where you did not. In Codex, type `$` and pick `sstack:converge`.
 
 ## Update
 
@@ -63,7 +63,7 @@ This pulls the marketplace and moves the installed plugin to the new version. Ne
 
 | Skill | Use it when |
 | --- | --- |
-| [`/converge`](skills/converge/SKILL.md) | A session has sprawled and you can no longer say what the main line is, what is decided and what is still open. It maps the topic tree, marks where each branch stands, gets conclusions that exist only in the chat into files, and names one next step. Runs only when you invoke it. |
+| [`/converge`](skills/converge/SKILL.md) | A session has sprawled and you can no longer say what the main line is, what is decided and what is still open. It renders a two-part page: the conversation in chat order, phase by phase, settling into small topics; then the blocks of change those topics settle into, with their dependencies and who decided each one. Then it gets conclusions that exist only in the chat into files and names one next step. Run it yourself, or say yes when the agent offers it. The page needs Python 3; without it you get the same content as text. |
 
 Skills are written in English and reply in your language.
 

@@ -1,0 +1,17 @@
+{
+  "name": "sstack",
+  "version": "0.1.0",
+  "description": "sycamore's personal stack of agent skills: the ways I work, written down as skills for Claude Code and Codex.",
+  "author": {
+    "name": "sycamore"
+  },
+  "homepage": "https://github.com/sycamore792/sstack",
+  "repository": "https://github.com/sycamore792/sstack",
+  "license": "MIT",
+  "keywords": [
+    "sstack",
+    "skills",
+    "workflow",
+    "converge"
+  ]
+}

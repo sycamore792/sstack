@@ -1,0 +1,14 @@
+{
+  "name": "sstack",
+  "description": "sycamore's personal plugin marketplace. For now it holds one plugin, sstack.",
+  "owner": {
+    "name": "sycamore"
+  },
+  "plugins": [
+    {
+      "name": "sstack",
+      "source": "./",
+      "description": "sycamore's personal stack of agent skills: the ways I work, written down as skills for Claude Code and Codex."
+    }
+  ]
+}

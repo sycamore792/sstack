@@ -1,6 +1,8 @@
 # Converge page data
 
-`scripts/render.py` fills one JSON file into `assets/template.html`. This is the shape of that file. `render.py --check` reports what is wrong with it.
+The page carries its data as JSON in the `<script id="converge-data">` block near the top of `assets/template.html`: replace the `__CONVERGE_DATA__` line in a copy of the template with it. This is the shape of that JSON. The page checks it when it opens and shows any errors in place of the page.
+
+Inside JSON strings, write `<\/` wherever `</` would appear, or the block ends early.
 
 ## Text markup
 
@@ -15,7 +17,7 @@ Every text field accepts two marks; everything else is shown as written.
 | --- | --- | --- |
 | `lang` | no | `zh` (default) or `en`: the language of the page's own headings and legends |
 | `title` | yes | Page title, e.g. "会话收敛：<what the session was about>" |
-| `subtitle` | no | Session id, date range, how many user messages, time zone |
+| `subtitle` | no | Session id, date range, how many user messages, time zone; which phases come from a compaction summary |
 | `axis` | no | Two or three labels under the phase bar: start, the turning point, now |
 | `ui` | no | Overrides for the page's own strings, e.g. `{"docShort": "我写的提案"}` when every `doc` link points at a proposal. Keys: see `UI` in the template |
 | `phases` | yes | The conversation in order, below |
@@ -32,8 +34,8 @@ A phase is a stretch of the conversation about one thing, in chat order. Each op
 | `short` | no | Two to four words for the phase bar; `title` is used when absent |
 | `title` | yes | What the phase was about |
 | `date` | no | Short date for the phase bar |
-| `when` | yes | Local time range, e.g. "12-04 13:39–14:09" |
-| `messages` | yes | Number of user messages in the phase; sets its width in the bar |
+| `when` | no | Time range, e.g. "12-04 13:39–14:09", when the conversation shows times |
+| `messages` | no | Number of user messages in the phase; sets its width in the bar. Leave it out when unknown, and the phase gets the average width |
 | `role` | yes | `main` (the main line), `branch` (went off to the side) or `ended` (finished, nothing left open) |
 | `outcome` | yes | `{status, text}`: where the phase ended up |
 | `pivot` | no | The message that opened the phase, as `"转入：「…」"`; for the first phase, `"会话从这句开始：「…」"` |

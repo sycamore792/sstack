@@ -63,7 +63,7 @@ This pulls the marketplace and moves the installed plugin to the new version. Ne
 
 | Skill | Use it when |
 | --- | --- |
-| [`/converge`](skills/converge/SKILL.md) | A session has sprawled and you can no longer say what the main line is, what is decided and what is still open. It renders a two-part page: the conversation in chat order, phase by phase, settling into small topics; then the blocks of change those topics settle into, with their dependencies and who decided each one. Then it gets conclusions that exist only in the chat into files and names one next step. Run it yourself, or say yes when the agent offers it. The page needs Python 3; without it you get the same content as text. |
+| [`/converge`](skills/converge/SKILL.md) | A session has sprawled and you can no longer say what the main line is, what is decided and what is still open. It renders a two-part page: the conversation in chat order, phase by phase, settling into small topics; then the blocks of change those topics settle into, with their dependencies and who decided each one. Then it gets conclusions that exist only in the chat into files and names one next step. Run it yourself, or say yes when the agent offers it. The page is a single HTML file; nothing needs installing. |
 
 Skills are written in English and reply in your language.
 

@@ -17,7 +17,7 @@ If the user did not ask for this and you are starting it because the session has
 ## Rules
 
 - Converge, don't expand: no new ideas, no further design on any branch. A question that comes up while converging is recorded as parked.
-- Change no project files, make no commits and start no sessions until the user confirms. The converge page and its data file are the exception.
+- Change no project files, make no commits and start no sessions until the user confirms. The converge page is the exception.
 - Stick to facts: before saying a conclusion is in a file, check that the file says it; before saying something is done, check that there is a result to show.
 - Keep the user's understanding and yours apart. Quote the user's own words where they decided something, and mark every dependency you inferred as inferred. The page exists so the user can check your picture against theirs.
 - Reply in the user's language and keep the names the session already uses.
@@ -26,14 +26,15 @@ If the user did not ask for this and you are starting it because the session has
 
 ### 1. Gather the material
 
-- Recover the real order of the conversation. In Claude Code, `scripts/messages.py <transcript.jsonl>` lists the user's own messages with local times, leaving out tool results and notifications; given the project's transcript directory (`~/.claude/projects/<project>/`) it reads the newest transcript. When the conversation was compacted, the summary usually names the transcript path. Elsewhere, use the conversation as shown.
+- Work from the conversation as you have it: its order, the user's own words and, where they are shown, the times. Don't read transcript or session files.
+- If the conversation was compacted, the part before it survives only as a summary. Build those phases from the summary, leave out the times and message counts it does not give, and say in the page's subtitle which phases come from the summary.
 - For files the session changed or created, check version control (for example `git status`) and tell committed, uncommitted and untracked apart.
 - For other sessions, branches, pull requests or deployments the session mentioned, check where they stand now and go no further.
 
 ### 2. Split the conversation into phases
 
 - A phase is a stretch of the conversation about one thing, in chat order. A new phase starts where a user message turned the conversation; quote that message as the phase's pivot.
-- Give each phase its time range, its number of user messages, its outcome and its role: on the main line, a side branch, or finished.
+- Give each phase its outcome and its role: on the main line, a side branch, or finished. Add its time range and its number of user messages where the conversation shows them.
 - Settle each phase into small topics, in order: what was asked or decided, the user's words that started or decided it, and the result in a few words. Merge small topics that go the same way; about three to seven per phase.
 
 ### 3. Mark the status
@@ -84,10 +85,11 @@ List the destinations only; act on them after the user confirms.
 
 ### The page
 
-1. Write the data from steps 2 to 5 as JSON, in the shape `references/data-format.md` describes.
-2. Render it: `python3 scripts/render.py <data.json> <page.html>`. The script checks the data first (unknown topic ids, bad statuses, dependency cycles) and writes nothing until it passes; fix what it reports.
-3. Keep the data file and the page side by side, named `<YYYY-MM-DD>-<what the session was about>.json` and `.html`. In a project, use a directory git ignores (check with `git check-ignore`), such as `artifacts/converge/`; otherwise the scratchpad or a temporary directory.
-4. Give the user the page: send or open it where the client can, otherwise print its absolute path. Check it renders when a browser is at hand.
+The page is one self-contained HTML file: `assets/template.html` with the data in it. Nothing needs installing.
+
+1. Copy `assets/template.html` to `<YYYY-MM-DD>-<what the session was about>.html`. In a project, put it in a directory git ignores (check with `git check-ignore`), such as `artifacts/converge/`; otherwise in the scratchpad or a temporary directory.
+2. In the copy, replace the line `__CONVERGE_DATA__` near the top with the data from steps 2 to 5, as JSON in the shape `references/data-format.md` describes. Change nothing else; the template draws the page from the data. Where you cannot copy a file, write the template's whole text with the data in place of that line.
+3. Give the user the page: send or open it where the client can, otherwise print its absolute path. The page checks its data when it opens: invalid JSON, unknown topic ids, bad statuses and dependency cycles show in a red box in place of the page, and links without evidence in an amber one. When a browser is at hand, open the page and fix what it reports.
 
 The page has two parts. Part one is the conversation in chat order: a bar of phases sized by messages, then each phase with its pivot and its topics. Part two is the blocks of change with their dependencies, each link labelled with its reason and drawn by its provenance. Layout is automatic.
 
@@ -100,11 +102,11 @@ Short, because the page carries the picture:
 3. The next step, in one sentence, and the branches that could become sessions.
 4. Questions for the user, five at most, each answerable in a word or two. Always ask which inferred links don't match their understanding.
 
-If the page cannot be rendered (no Python, no place to write), give the same content as text: the phases in order with their topics, then the blocks and links with provenance.
+If no file can be written, give the same content as text: the phases in order with their topics, then the blocks and links with provenance.
 
 ## After the user confirms
 
-- When the user corrects the picture, update the data file and render again.
+- When the user corrects the picture, change the data in the page and open it again.
 - Put each item where the user agreed, then list the files changed.
 - If the user wants a branch moved to a new session, start it with the agreed brief when you can; otherwise hand the brief to the user.
 - If work continues in this session, go by the converge result and stop citing what it marked dropped.

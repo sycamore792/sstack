@@ -33,6 +33,32 @@ codex plugin add sstack@sstack
 
 Codex reads the same manifests as Claude Code. `install.sh` already covers Codex on a machine where you cloned the repository, so use the plugin only where you did not. In Codex, type `$` and pick `sstack:converge`; skills that run only when you ask, like `converge`, are left out of what Codex picks on its own.
 
+## Update
+
+### Symlinks
+
+```bash
+cd sstack && git pull && ./install.sh
+```
+
+Edited skills need only the `git pull`. `./install.sh` links skills that were added and removes links to skills that were deleted.
+
+### Claude Code plugin
+
+```bash
+claude plugin update sstack@sstack
+```
+
+Restart Claude Code to load the new version. Claude Code leaves auto-update off for third-party marketplaces; to turn it on, run `/plugin`, open **Marketplaces**, select `sstack` and enable auto-update.
+
+### Codex plugin
+
+```bash
+codex plugin marketplace upgrade
+```
+
+This pulls the marketplace and moves the installed plugin to the new version. New Codex sessions use it.
+
 ## Skills
 
 | Skill | Use it when |

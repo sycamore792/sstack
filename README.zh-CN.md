@@ -33,6 +33,32 @@ codex plugin add sstack@sstack
 
 Codex 读的是和 Claude Code 同一套清单。克隆了仓库的电脑上，`install.sh` 已经顾及 Codex，只在没克隆的电脑上用插件方式。在 Codex 里输入 `$`，选 `sstack:converge`；像 `converge` 这种只在你要求时运行的 skill，Codex 不会自己挑来用。
 
+## 更新
+
+### 软链接
+
+```bash
+cd sstack && git pull && ./install.sh
+```
+
+只是改了已有的 skill，`git pull` 就够了。`./install.sh` 会为新增的 skill 建链接，并删掉指向已删除 skill 的链接。
+
+### Claude Code 插件
+
+```bash
+claude plugin update sstack@sstack
+```
+
+重启 Claude Code 后加载新版本。第三方插件市场默认不自动更新；要打开的话，运行 `/plugin`，进入 **Marketplaces**，选中 `sstack`，开启自动更新。
+
+### Codex 插件
+
+```bash
+codex plugin marketplace upgrade
+```
+
+它会拉取插件市场，并把已安装的插件切到新版本。之后新开的 Codex 会话就用新版本。
+
 ## Skills
 
 | skill | 什么时候用 |

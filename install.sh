@@ -2,7 +2,9 @@
 # Link every skill under skills/ into the local agents' skill directories, so edits in
 # this repository take effect at once and the commands carry no plugin prefix.
 # Claude Code always gets the links; Codex only when ~/.codex exists. A real directory
-# already at a skill's place is left alone: move it away and run this again.
+# already at a skill's place is left alone: move it away and run this again. Links to
+# skills this repository no longer has are removed, so `git pull && ./install.sh`
+# updates an install.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")" && pwd)"
@@ -20,5 +22,11 @@ for target in "${targets[@]}"; do
     fi
     ln -sfn "${skill%/}" "$dest"
     echo "link  $dest -> ${skill%/}"
+  done
+  for link in "$target"/*; do
+    [ -L "$link" ] && [ ! -e "$link" ] || continue
+    case "$(readlink "$link")" in
+      "$repo/skills/"*) rm "$link" && echo "unlink $link" ;;
+    esac
   done
 done

@@ -24,17 +24,26 @@ cd sstack && ./install.sh
 
 Commands from the plugin carry its prefix: `/sstack:converge`. Use one way per machine, or each skill shows up twice.
 
+### As a Codex plugin
+
+```bash
+codex plugin marketplace add sycamore792/sstack
+codex plugin add sstack@sstack
+```
+
+Codex reads the same manifests as Claude Code. `install.sh` already covers Codex on a machine where you cloned the repository, so use the plugin only where you did not. In Codex, type `$` and pick `sstack:converge`; skills that run only when you ask, like `converge`, are left out of what Codex picks on its own.
+
 ## Skills
 
 | Skill | Use it when |
 | --- | --- |
-| [`/converge`](skills/converge/SKILL.md) | A session has sprawled and you can no longer say what the main line is, what is decided and what is still open. It maps the topic tree, marks where each branch stands, gets conclusions that exist only in the chat into files, and names one next step. Runs only when you type `/converge`. |
+| [`/converge`](skills/converge/SKILL.md) | A session has sprawled and you can no longer say what the main line is, what is decided and what is still open. It maps the topic tree, marks where each branch stands, gets conclusions that exist only in the chat into files, and names one next step. Runs only when you invoke it. |
 
 Skills are written in English and reply in your language.
 
 ## Adding a skill
 
-1. Write `skills/<name>/SKILL.md` in English. Its front matter needs at least `name` and `description`.
+1. Write `skills/<name>/SKILL.md` in English. Its front matter needs at least `name` and `description`. A skill that should run only when invoked sets `disable-model-invocation: true` for Claude Code and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex.
 2. Run `./install.sh` to link it on this machine.
 3. Run `claude plugin validate --strict .` to check it.
 4. When the plugin changes for the people who install it, bump `version` in `.claude-plugin/plugin.json`.

@@ -24,17 +24,26 @@ cd sstack && ./install.sh
 
 插件方式安装的命令带前缀，比如 `/sstack:converge`。同一台机器上两种方式只用一种，否则同一个 skill 会出现两次。
 
+### 作为 Codex 插件
+
+```bash
+codex plugin marketplace add sycamore792/sstack
+codex plugin add sstack@sstack
+```
+
+Codex 读的是和 Claude Code 同一套清单。克隆了仓库的电脑上，`install.sh` 已经顾及 Codex，只在没克隆的电脑上用插件方式。在 Codex 里输入 `$`，选 `sstack:converge`；像 `converge` 这种只在你要求时运行的 skill，Codex 不会自己挑来用。
+
 ## Skills
 
 | skill | 什么时候用 |
 | --- | --- |
-| [`/converge`](skills/converge/SKILL.md) | 一个会话聊散了，说不清主线、哪些定了、哪些还悬着。它画出话题树，标出每个分支停在哪里，把只在对话里的结论落到文件，只给一个下一步。只由你输入 `/converge` 触发。 |
+| [`/converge`](skills/converge/SKILL.md) | 一个会话聊散了，说不清主线、哪些定了、哪些还悬着。它画出话题树，标出每个分支停在哪里，把只在对话里的结论落到文件，只给一个下一步。只在你主动调用时运行。 |
 
 skill 用英文写，按你使用的语言回复。
 
 ## 新增 skill
 
-1. 用英文写 `skills/<名字>/SKILL.md`，开头的元信息至少有 `name` 和 `description`。
+1. 用英文写 `skills/<名字>/SKILL.md`，开头的元信息至少有 `name` 和 `description`。只在调用时运行的 skill，为 Claude Code 设 `disable-model-invocation: true`，为 Codex 在 `agents/openai.yaml` 里设 `policy.allow_implicit_invocation: false`。
 2. 运行 `./install.sh`，链接到本机。
 3. 运行 `claude plugin validate --strict .` 检查。
 4. 插件对安装者的行为变了，就提升 `.claude-plugin/plugin.json` 里的 `version`。

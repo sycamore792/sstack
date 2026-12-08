@@ -1,6 +1,6 @@
 ---
 name: converge
-description: Pull a sprawling session back together when the conversation keeps branching and focus is gone. Maps the topic tree, marks where each branch stands, recovers the main line, gets conclusions that exist only in the chat into files, and names a single next step. Runs only when the user types /converge.
+description: Pull a sprawling session back together when the conversation keeps branching and focus is gone. Maps the topic tree, marks where each branch stands, recovers the main line, gets conclusions that exist only in the chat into files, and names a single next step. Runs only when the user invokes it: /converge in Claude Code, or picked with $ in Codex.
 argument-hint: "[the main line, or the part to settle first; optional]"
 disable-model-invocation: true
 ---
@@ -9,9 +9,9 @@ disable-model-invocation: true
 
 The user has followed one question into the next until the session has more branches than they can hold: the main line is unclear, and so is what has been decided and what is still open. This skill puts the whole picture on one screen, sends the user off with one next step, and loses none of the conclusions already reached.
 
-What the user added after the command (may be empty): $ARGUMENTS
+What the user added when invoking the skill: $ARGUMENTS
 
-If it is not empty, treat it as the main line the user has in mind or the part they want settled first, and use it to find the main line and order the output. Say so where it contradicts the conversation.
+Where that placeholder was left unfilled, read it from the message that invoked the skill. It may be empty. If it is not, treat it as the main line the user has in mind or the part they want settled first, and use it to find the main line and order the output. Say so where it contradicts the conversation.
 
 ## Rules
 

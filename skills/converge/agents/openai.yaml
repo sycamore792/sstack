@@ -1,0 +1,5 @@
+interface:
+  display_name: "Converge"
+  short_description: "Pull a sprawling session back together: topic tree, where each branch stands, one next step"
+policy:
+  allow_implicit_invocation: false

@@ -64,6 +64,7 @@ This pulls the marketplace and moves the installed plugin to the new version. Ne
 | Skill | Use it when |
 | --- | --- |
 | [`/converge`](skills/converge/SKILL.md) | A session has sprawled and you can no longer say what the main line is, what is decided and what is still open. It renders a two-part page: the conversation in chat order, phase by phase, settling into small topics; then the blocks of change those topics settle into, with their dependencies and who decided each one. Then it gets conclusions that exist only in the chat into files and names one next step. Run it yourself, or say yes when the agent offers it. The page is a single HTML file; nothing needs installing. |
+| [`/whereiam`](skills/whereiam/SKILL.md) | You come back to a session that sat idle while you worked elsewhere, and no longer know what it was doing. It briefs you in a one-screen panel drawn like a terminal UI: what the session is for, a progress bar, the trail of the session with where you are on it, where it stopped (quoting any question it left you), what is done and open with the evidence, what changed while you were away, what is waiting on you, and one next step. It re-checks git, PRs and background work before reporting them, and changes nothing. |
 
 Skills are written in English and reply in your language.
 

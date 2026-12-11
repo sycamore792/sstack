@@ -1,0 +1,5 @@
+interface:
+  display_name: "Where am I"
+  short_description: "Coming back to an idle session: what it was for, where it stopped, what changed and what is waiting on you"
+policy:
+  allow_implicit_invocation: true
